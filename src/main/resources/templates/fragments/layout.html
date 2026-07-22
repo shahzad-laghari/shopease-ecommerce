@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="navbar">
+    <nav class="navbar navbar-expand-lg navbar-glass fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">ShopEase</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/products">Products</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/categories">Categories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li>
+                </ul>
+                <form class="d-flex me-3" action="/products" method="get">
+                    <input class="form-control me-2" type="search" name="keyword" placeholder="Search products...">
+                </form>
+                <a href="/cart" class="btn btn-outline-dark rounded-pill">🛒 Cart</a>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<div th:fragment="footer">
+    <footer>
+        <div class="footer-content text-center">
+            <p class="mb-2 fw-bold">ShopEase</p>
+            <p class="mb-3" style="font-size: 0.9rem;">Premium products, unbeatable prices.</p>
+            <div class="mb-3">
+                <a href="/" class="text-white-50 text-decoration-none mx-2">Home</a>
+                <a href="/products" class="text-white-50 text-decoration-none mx-2">Products</a>
+                <a href="/contact" class="text-white-50 text-decoration-none mx-2">Contact</a>
+            </div>
+            <p class="mb-0" style="font-size: 0.85rem;">&copy; 2026 ShopEase. All rights reserved.</p>
+        </div>
+    </footer>
+</div>
+
+<div th:fragment="ai-chat-widget">
+    <button id="aiChatToggle" class="ai-chat-toggle">💬</button>
+
+    <div id="aiChatPanel" class="ai-chat-panel">
+        <div class="ai-chat-header">
+            <span>ShopEase Assistant</span>
+            <button id="aiChatClose" class="ai-chat-close">✕</button>
+        </div>
+        <div id="aiChatMessages" class="ai-chat-messages">
+            <div class="ai-chat-msg ai-chat-bot">Hi! Tell me what you're looking for and I'll help you find it. 🛍️</div>
+        </div>
+        <div class="ai-chat-input-area">
+            <input type="text" id="aiChatInput" placeholder="e.g. I need a phone under Rs 30000">
+            <button id="aiChatSend">Send</button>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="ai-chat-script">
+<script>
+document.getElementById('aiChatToggle').addEventListener('click', () => {
+    document.getElementById('aiChatPanel').classList.toggle('open');
+});
+document.getElementById('aiChatClose').addEventListener('click', () => {
+    document.getElementById('aiChatPanel').classList.remove('open');
+});
+
+async function sendAiMessage() {
+    const input = document.getElementById('aiChatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    const messagesDiv = document.getElementById('aiChatMessages');
+    messagesDiv.innerHTML += `<div class="ai-chat-msg ai-chat-user">${message}</div>`;
+    input.value = '';
+    messagesDiv.innerHTML += `<div class="ai-chat-msg ai-chat-bot" id="aiTyping">Typing...</div>`;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    try {
+        const res = await fetch('/api/ai/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        document.getElementById('aiTyping').remove();
+        messagesDiv.innerHTML += `<div class="ai-chat-msg ai-chat-bot">${data.response}</div>`;
+    } catch (err) {
+        document.getElementById('aiTyping').remove();
+        messagesDiv.innerHTML += `<div class="ai-chat-msg ai-chat-bot">Sorry, something went wrong.</div>`;
+    }
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+document.getElementById('aiChatSend').addEventListener('click', sendAiMessage);
+document.getElementById('aiChatInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendAiMessage();
+});
+</script>
+</div>
+
+</body>
+</html>
